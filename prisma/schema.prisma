@@ -1,0 +1,76 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Student {
+  id          String    @id @default(cuid())
+  name        String
+  parentName  String?
+  phone       String
+  email       String?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  payments    Payment[]
+  grades      Grade[]
+  attendances Attendance[]
+}
+
+model Payment {
+  id          String    @id @default(cuid())
+  studentId   String
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amount      Float
+  dueDate     DateTime
+  status      String    @default("pendiente") // pendiente, pagado, vencido
+  currency    String    @default("DOP")
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Grade {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject   String
+  grade     Float
+  term      String   // primer parcial, segundo parcial, etc.
+  createdAt DateTime @default(now())
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date      DateTime
+  status    String   // presente, ausente, tardanza
+  createdAt DateTime @default(now())
+}
+
+model LessonPlan {
+  id        String   @id @default(cuid())
+  subject   String
+  topic     String
+  notes     String?
+  date      DateTime
+  createdAt DateTime @default(now())
+}
+
+model Lead {
+  id          String    @id @default(cuid())
+  name        String
+  phone       String
+  email       String?
+  interest    String?
+  status      String    @default("nuevo") // nuevo, contactado, interesado, cerrado
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
